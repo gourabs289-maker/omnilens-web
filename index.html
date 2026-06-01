@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OmniLens Web</title>
+<style>
+  /* The Dark Mode App Styling */
+  body { background-color: #0F0F14; color: white; font-family: sans-serif; padding: 20px; text-align: center; margin: 0; }
+  h2 { font-size: 26px; margin-bottom: 20px; }
+  .camera-container { width: 100%; max-width: 400px; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 2px solid #2C2C35; background: #1C1C24; aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center; }
+  video, img { width: 100%; height: 100%; object-fit: cover; }
+  img { display: none; }
+  
+  /* Buttons and Inputs */
+  button { background: #4A90E2; color: white; border: none; padding: 18px; border-radius: 12px; font-weight: bold; font-size: 16px; width: 100%; max-width: 400px; margin-top: 15px; cursor: pointer; }
+  .upload-btn { background: #1C1C24; border: 1px solid #3A3A45; color: #4A90E2; padding: 18px; border-radius: 12px; font-weight: bold; font-size: 15px; width: 100%; max-width: 360px; margin: 15px auto; display: block; cursor: pointer; box-sizing: border-box; }
+  input[type="file"] { display: none; }
+  textarea { width: 100%; max-width: 360px; height: 80px; background: #1C1C24; color: white; border: 1px solid #2C2C35; border-radius: 12px; padding: 15px; margin-top: 15px; font-family: inherit; font-size: 14px; box-sizing: border-box; resize: none; }
+</style>
+</head>
+<body>
+
+  <h2>Background Change</h2>
+
+  <div class="camera-container">
+    <video id="camera" autoplay playsinline></video>
+    <img id="preview" />
+  </div>
+  
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <button onclick="takePhoto()">📷 Capture Photo</button>
+
+  <label class="upload-btn">
+    📁 Upload from Gallery
+    <input type="file" id="fileInput" accept="image/*" onchange="uploadImage(event)">
+  </label>
+
+  <textarea id="prompt" placeholder="Example: Neon cyberpunk street background, cinematic lighting"></textarea>
+  <button id="generateBtn" onclick="sendToAI()">Generate New Scene</button>
+
+  <script>
+    const video = document.getElementById('camera');
+    const canvas = document.getElementById('canvas');
+    const preview = document.getElementById('preview');
+    let compressedBase64 = null;
+
+    // 1. Start Web Camera
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      .then(stream => { video.srcObject = stream; })
+      .catch(err => alert("Camera permission denied."));
+
+    // 2. The Big App Compression Engine (Shrinks to 1024px, 70% quality)
+    function processImage(imageSource) {
+        const ctx = canvas.getContext('2d');
+        const MAX_WIDTH = 1024;
+        const scaleSize = MAX_WIDTH / imageSource.width;
+        canvas.width = MAX_WIDTH;
+        canvas.height = imageSource.height * scaleSize;
+
+        ctx.drawImage(imageSource, 0, 0, canvas.width, canvas.height);
+        compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+
+        preview.src = compressedBase64;
+        preview.style.display = 'block';
+        video.style.display = 'none';
+    }
+
+    // 3. Capture & Upload Logic
+    function takePhoto() {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = video.videoWidth;
+        tempCanvas.height = video.videoHeight;
+        tempCanvas.getContext('2d').drawImage(video, 0, 0);
+
+        const img = new Image();
+        img.onload = () => processImage(img);
+        img.src = tempCanvas.toDataURL('image/jpeg');
+    }
+
+    function uploadImage(event) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = () => processImage(img);
+            img.src = e.target.result;
+        }
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    // 4. Send to Hugging Face Backend
+    async function sendToAI() {
+        if (!compressedBase64) return alert("Please capture or upload a photo first!");
+        const promptText = document.getElementById('prompt').value;
+        if (!promptText) return alert("Please enter a background description!");
+
+        const btn = document.getElementById('generateBtn');
+        btn.innerText = "⏳ Transmitting to Cloud Engine...";
+        btn.style.backgroundColor = "#2A3A50";
+
+        // *** REPLACE 'YOUR_USERNAME' BELOW ***
+        const API_URL = "https://gourabs123-omnilens-engine.hf.space/run/background";
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    data: [compressedBase64, promptText]
+                })
+            });
+
+            const json = await response.json();
+            
+            if (json.data && json.data[0]) {
+                preview.src = json.data[0];
+                btn.innerText = "Generation Complete! (Test Mode)";
+                btn.style.backgroundColor = "#4A90E2";
+            } else {
+                throw new Error("AI failed to return an image.");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Connection failed! Make sure your Hugging Face space says 'Running' and your username in the URL is correct.");
+            btn.innerText = "Generate New Scene";
+            btn.style.backgroundColor = "#4A90E2";
+        }
+    }
+  </script>
+</body>
+</html>
