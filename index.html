@@ -189,8 +189,6 @@
       };
       img.src = dataUrl;
     }
-
-    // HUGGING FACE CLOUD ROUTING
     async function triggerBackgroundAI() {
       const prompt = document.getElementById('bg-prompt').value;
       if (!prompt) return alert("Please type a background description in the chatbox.");
@@ -199,19 +197,30 @@
       btn.innerText = "⏳ Processing inside Cloud Engine...";
       btn.style.background = "#555";
 
-      // *** REPLACE WITH YOUR HUGGING FACE USERNAME HERE ***
       const API_URL = "https://gourabs123-omnilens-engine.hf.space/call/background";
 
       try {
         const submitResponse = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ data: [imgOriginal, prompt] }) // Sending State Variables
+          body: JSON.stringify({ data: [imgOriginal, prompt] })
         });
+        
+        // DIAGNOSTIC CHECK 1: Did the server reply?
+        if (!submitResponse.ok) {
+          throw new Error(`Server rejected request with Status: ${submitResponse.status} (${submitResponse.statusText})`);
+        }
+
         const submitJson = await submitResponse.json();
 
         if (submitJson.event_id) {
           const sseResponse = await fetch(`${API_URL}/${submitJson.event_id}`);
+          
+          // DIAGNOSTIC CHECK 2: Did the stream tracker start?
+          if (!sseResponse.ok) {
+            throw new Error(`Stream failed with Status: ${sseResponse.status}`);
+          }
+
           const sseText = await sseResponse.text();
           const lines = sseText.split('\n');
           let finalImage = null;
@@ -229,14 +238,20 @@
             document.getElementById('bg-preview').src = finalImage;
             btn.innerText = "✨ Generation Complete!";
             btn.style.background = "#28A745";
-          } else { throw new Error("Incomplete data"); }
-        } else { throw new Error("Rejected"); }
+          } else { 
+            throw new Error("AI completed but did not return a valid image string."); 
+          }
+        } else { 
+          throw new Error(`Server did not assign an Event ID. Response: ${JSON.stringify(submitJson)}`); 
+        }
       } catch (err) {
-        alert("Engine Connection Dropped. Check your Hugging Face space status.");
+        // This will pop up the exact error on your mobile screen
+        alert(`❌ ENGINE ERROR:\n${err.message}`);
         btn.innerText = "✨ Generate New Scene";
         btn.style.background = "#28A745";
       }
     }
+
   </script>
 </body>
 </html>
