@@ -3,129 +3,239 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OmniLens Web</title>
+<title>OmniLens Studio Blueprint</title>
 <style>
-  /* The Dark Mode App Styling */
-  body { background-color: #0F0F14; color: white; font-family: sans-serif; padding: 20px; text-align: center; margin: 0; }
-  h2 { font-size: 26px; margin-bottom: 20px; }
-  .camera-container { width: 100%; max-width: 400px; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 2px solid #2C2C35; background: #1C1C24; aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center; }
-  video, img { width: 100%; height: 100%; object-fit: cover; }
-  img { display: none; }
+  /* Global Dark Theme */
+  body { background-color: #0F0F14; color: white; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; }
   
-  /* Buttons and Inputs */
-  button { background: #4A90E2; color: white; border: none; padding: 18px; border-radius: 12px; font-weight: bold; font-size: 16px; width: 100%; max-width: 400px; margin-top: 15px; cursor: pointer; }
-  .upload-btn { background: #1C1C24; border: 1px solid #3A3A45; color: #4A90E2; padding: 18px; border-radius: 12px; font-weight: bold; font-size: 15px; width: 100%; max-width: 360px; margin: 15px auto; display: block; cursor: pointer; box-sizing: border-box; }
+  /* Screen Management */
+  .screen { display: none; width: 100%; max-width: 450px; padding: 20px; box-sizing: border-box; }
+  .screen.active { display: block; }
+
+  /* Header Styles */
+  .header { text-align: center; margin-top: 40px; margin-bottom: 40px; }
+  .logo-text { color: #4A90E2; font-size: 14px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+  .title { font-size: 36px; font-weight: 900; margin: 5px 0; letter-spacing: 1px; }
+  .subtitle { color: #8E8E93; font-size: 13px; }
+
+  /* Navigation Cards (The Hub) */
+  .card { background-color: #1C1C24; border: 1px solid #2C2C35; border-radius: 16px; padding: 20px; display: flex; align-items: center; margin-bottom: 15px; cursor: pointer; transition: transform 0.1s; }
+  .card:active { transform: scale(0.98); border-color: #4A90E2; }
+  .card-icon { font-size: 32px; margin-right: 18px; }
+  .card-text { flex: 1; }
+  .card-title { font-size: 18px; font-weight: bold; margin-bottom: 4px; }
+  .card-desc { color: #8E8E93; font-size: 13px; margin: 0; }
+
+  /* Universal App Buttons */
+  .back-btn { background: none; border: none; color: #4A90E2; font-size: 16px; font-weight: bold; cursor: pointer; padding: 10px 0; margin-bottom: 10px; display: flex; align-items: center; }
+  button.action-btn { background: #4A90E2; color: white; border: none; padding: 16px; border-radius: 12px; font-weight: bold; font-size: 16px; width: 100%; margin-top: 12px; cursor: pointer; }
+  .upload-btn { background: #1C1C24; border: 1px dashed #4A90E2; color: #4A90E2; padding: 14px; border-radius: 12px; font-weight: bold; font-size: 14px; width: 100%; margin: 12px 0; display: block; cursor: pointer; text-align: center; box-sizing: border-box; }
   input[type="file"] { display: none; }
-  textarea { width: 100%; max-width: 360px; height: 80px; background: #1C1C24; color: white; border: 1px solid #2C2C35; border-radius: 12px; padding: 15px; margin-top: 15px; font-family: inherit; font-size: 14px; box-sizing: border-box; resize: none; }
+  
+  /* Feature Elements */
+  .display-box { width: 100%; border-radius: 16px; overflow: hidden; border: 2px solid #2C2C35; background: #1C1C24; aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 15px; }
+  video, img { width: 100%; height: 100%; object-fit: cover; }
+  .preview-img { display: none; position: absolute; top: 0; left: 0; }
+  textarea { width: 100%; height: 80px; background: #1C1C24; color: white; border: 1px solid #2C2C35; border-radius: 12px; padding: 12px; font-family: inherit; font-size: 14px; box-sizing: border-box; resize: none; margin-bottom: 10px; }
+  .flip-btn { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.6); color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; z-index: 10; }
 </style>
 </head>
 <body>
 
-  <h2>Background Change</h2>
-
-  <div class="camera-container">
-    <video id="camera" autoplay playsinline></video>
-    <img id="preview" />
+  <!-- SCREEN 1: THE MAIN HUB -->
+  <div id="screen-hub" class="screen active">
+    <div class="header">
+      <div class="logo-text">🌌 OmniLens</div>
+      <div class="title">STUDIO</div>
+      <div class="subtitle">Next-Gen AI Fashion & Compositing</div>
+    </div>
+    <div class="card" onclick="navigateTo('screen-single')">
+      <div class="card-icon">🧍</div>
+      <div class="card-text"><div class="card-title">Single Try-On</div><div class="card-desc">Fit any garment onto your selfie</div></div>
+    </div>
+    <div class="card" onclick="navigateTo('screen-exchange')">
+      <div class="card-icon">🔄</div>
+      <div class="card-text"><div class="card-title">Outfit Exchange</div><div class="card-desc">Swap outfits between two people</div></div>
+    </div>
+    <div class="card" onclick="navigateTo('screen-background')">
+      <div class="card-icon">🖼️</div>
+      <div class="card-text"><div class="card-title">Background Change</div><div class="card-desc">Inpaint textures and backdrops</div></div>
+    </div>
+    <div class="card" onclick="navigateTo('screen-input')">
+      <div class="card-icon">📥</div>
+      <div class="card-text"><div class="card-title">Image Input / Merge</div><div class="card-desc">Composite objects into new scenes</div></div>
+    </div>
   </div>
-  
-  <canvas id="canvas" style="display:none;"></canvas>
 
-  <button onclick="takePhoto()">📷 Capture Photo</button>
+  <!-- PLACEHOLDERS -->
+  <div id="screen-single" class="screen">
+    <button class="back-btn" onclick="navigateTo('screen-hub')">← Back to Hub</button><h2>Single Try-On Interface</h2>
+  </div>
+  <div id="screen-exchange" class="screen">
+    <button class="back-btn" onclick="navigateTo('screen-hub')">← Back to Hub</button><h2>Outfit Exchange Interface</h2>
+  </div>
+  <div id="screen-input" class="screen">
+    <button class="back-btn" onclick="navigateTo('screen-hub')">← Back to Hub</button><h2>Image Input / Merge Interface</h2>
+  </div>
 
-  <label class="upload-btn">
-    📁 Upload from Gallery
-    <input type="file" id="fileInput" accept="image/*" onchange="uploadImage(event)">
-  </label>
+  <!-- ========================================== -->
+  <!-- SCREEN 4: BACKGROUND CHANGE                -->
+  <!-- ========================================== -->
+  <div id="screen-background" class="screen">
+    <button class="back-btn" onclick="navigateTo('screen-hub')">← Back to Hub</button>
+    <h2 style="margin-top:0;">Background Change</h2>
+    
+    <div class="display-box">
+      <button class="flip-btn" onclick="flipCamera()">🔄 Flip Lens</button>
+      <video id="bg-camera" autoplay playsinline></video>
+      <img id="bg-preview" class="preview-img" />
+    </div>
+    
+    <button class="action-btn" onclick="takeSnapshot('bg')">📷 Capture Photo</button>
+    <label class="upload-btn">📁 Upload from Gallery <input type="file" accept="image/*" onchange="handleFileSelect(event, 'bg')"></label>
+    
+    <textarea id="bg-prompt" placeholder="AI Chatbox: Describe the new background..."></textarea>
+    
+    <!-- This button triggers the Hugging Face AI -->
+    <button id="bg-generate-btn" class="action-btn" style="background:#28A745; display:none;" onclick="triggerBackgroundAI()">✨ Generate New Scene</button>
+  </div>
 
-  <textarea id="prompt" placeholder="Example: Neon cyberpunk street background, cinematic lighting"></textarea>
-  <button id="generateBtn" onclick="sendToAI()">Generate New Scene</button>
+  <canvas id="processing-canvas" style="display:none;"></canvas>
 
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT: LOGIC & AI ROUTING             -->
+  <!-- ========================================== -->
   <script>
-    const video = document.getElementById('camera');
-    const canvas = document.getElementById('canvas');
-    const preview = document.getElementById('preview');
-    let compressedBase64 = null;
+    // GLOBAL STATE VARIABLES
+    let appMode = 'hub';
+    let cameraFacing = 'environment'; // 'environment' (back) or 'user' (front)
+    let activeStream = null;
+    
+    let imgOriginal = null; // Holds the base photo for background swapping
+    
+    // NAVIGATION ROUTING
+    function navigateTo(targetScreenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(targetScreenId).classList.add('active');
+      appMode = targetScreenId.replace('screen-', '');
+      
+      if (appMode === 'hub') {
+         imgOriginal = null;
+         stopCamera();
+         document.getElementById('bg-preview').style.display = 'none';
+         document.getElementById('bg-generate-btn').style.display = 'none';
+         document.getElementById('bg-prompt').value = '';
+      } else if (appMode === 'background') {
+         startCamera();
+      }
+    }
 
-    // 1. Start Web Camera
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-      .then(stream => { video.srcObject = stream; })
-      .catch(err => alert("Camera permission denied."));
+    // CAMERA LOGIC
+    function startCamera() {
+      if (activeStream) stopCamera();
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: cameraFacing } })
+        .then(stream => {
+          activeStream = stream;
+          document.getElementById('bg-camera').srcObject = stream;
+        }).catch(err => console.log("Camera access denied."));
+    }
 
-    // 2. The Big App Compression Engine (Shrinks to 1024px, 70% quality)
-    function processImage(imageSource) {
+    function stopCamera() {
+      if (activeStream) {
+        activeStream.getTracks().forEach(track => track.stop());
+        activeStream = null;
+      }
+    }
+
+    function flipCamera() {
+      cameraFacing = cameraFacing === 'environment' ? 'user' : 'environment';
+      startCamera();
+    }
+
+    // IMAGE CAPTURE & COMPRESSION (The Bridge)
+    function takeSnapshot() {
+      const video = document.getElementById('bg-camera');
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = video.videoWidth;
+      tempCanvas.height = video.videoHeight;
+      tempCanvas.getContext('2d').drawImage(video, 0, 0);
+      compressAndStore(tempCanvas.toDataURL('image/jpeg'));
+    }
+
+    function handleFileSelect(event) {
+      const reader = new FileReader();
+      reader.onload = (e) => compressAndStore(e.target.result);
+      reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function compressAndStore(dataUrl) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.getElementById('processing-canvas');
         const ctx = canvas.getContext('2d');
         const MAX_WIDTH = 1024;
-        const scaleSize = MAX_WIDTH / imageSource.width;
+        const scale = MAX_WIDTH / img.width;
         canvas.width = MAX_WIDTH;
-        canvas.height = imageSource.height * scaleSize;
+        canvas.height = img.height * scale;
+        
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        imgOriginal = canvas.toDataURL('image/jpeg', 0.7); // Fill state variable
 
-        ctx.drawImage(imageSource, 0, 0, canvas.width, canvas.height);
-        compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
-
-        preview.src = compressedBase64;
-        preview.style.display = 'block';
-        video.style.display = 'none';
+        document.getElementById('bg-preview').src = imgOriginal;
+        document.getElementById('bg-preview').style.display = 'block';
+        
+        // Dynamically show the Generate button once image is loaded (per Blueprint)
+        document.getElementById('bg-generate-btn').style.display = 'block';
+      };
+      img.src = dataUrl;
     }
 
-    // 3. Capture & Upload Logic
-    function takePhoto() {
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = video.videoWidth;
-        tempCanvas.height = video.videoHeight;
-        tempCanvas.getContext('2d').drawImage(video, 0, 0);
+    // HUGGING FACE CLOUD ROUTING
+    async function triggerBackgroundAI() {
+      const prompt = document.getElementById('bg-prompt').value;
+      if (!prompt) return alert("Please type a background description in the chatbox.");
 
-        const img = new Image();
-        img.onload = () => processImage(img);
-        img.src = tempCanvas.toDataURL('image/jpeg');
-    }
+      const btn = document.getElementById('bg-generate-btn');
+      btn.innerText = "⏳ Processing inside Cloud Engine...";
+      btn.style.background = "#555";
 
-    function uploadImage(event) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.onload = () => processImage(img);
-            img.src = e.target.result;
-        }
-        reader.readAsDataURL(event.target.files[0]);
-    }
+      // *** REPLACE WITH YOUR HUGGING FACE USERNAME HERE ***
+      const API_URL = "https://gourabs123-omnilens-engine.hf.space/call/background";
 
-    // 4. Send to Hugging Face Backend
-    async function sendToAI() {
-        if (!compressedBase64) return alert("Please capture or upload a photo first!");
-        const promptText = document.getElementById('prompt').value;
-        if (!promptText) return alert("Please enter a background description!");
+      try {
+        const submitResponse = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: [imgOriginal, prompt] }) // Sending State Variables
+        });
+        const submitJson = await submitResponse.json();
 
-        const btn = document.getElementById('generateBtn');
-        btn.innerText = "⏳ Transmitting to Cloud Engine...";
-        btn.style.backgroundColor = "#2A3A50";
+        if (submitJson.event_id) {
+          const sseResponse = await fetch(`${API_URL}/${submitJson.event_id}`);
+          const sseText = await sseResponse.text();
+          const lines = sseText.split('\n');
+          let finalImage = null;
 
-        // *** REPLACE 'YOUR_USERNAME' BELOW ***
-        const API_URL = "https://gourabs123-omnilens-engine.hf.space/run/background";
-
-        try {
-            const response = await fetch(API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    data: [compressedBase64, promptText]
-                })
-            });
-
-            const json = await response.json();
-            
-            if (json.data && json.data[0]) {
-                preview.src = json.data[0];
-                btn.innerText = "Generation Complete! (Test Mode)";
-                btn.style.backgroundColor = "#4A90E2";
-            } else {
-                throw new Error("AI failed to return an image.");
+          for (let i = 0; i < lines.length; i++) {
+            if (lines[i].includes('event: complete')) {
+              const dataLine = lines[i+1];
+              if (dataLine && dataLine.startsWith('data: ')) {
+                finalImage = JSON.parse(dataLine.substring(6))[0];
+              }
             }
-        } catch (err) {
-            console.error(err);
-            alert("Connection failed! Make sure your Hugging Face space says 'Running' and your username in the URL is correct.");
-            btn.innerText = "Generate New Scene";
-            btn.style.backgroundColor = "#4A90E2";
-        }
+          }
+
+          if (finalImage) {
+            document.getElementById('bg-preview').src = finalImage;
+            btn.innerText = "✨ Generation Complete!";
+            btn.style.background = "#28A745";
+          } else { throw new Error("Incomplete data"); }
+        } else { throw new Error("Rejected"); }
+      } catch (err) {
+        alert("Engine Connection Dropped. Check your Hugging Face space status.");
+        btn.innerText = "✨ Generate New Scene";
+        btn.style.background = "#28A745";
+      }
     }
   </script>
 </body>
